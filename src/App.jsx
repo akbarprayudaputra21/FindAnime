@@ -1,65 +1,36 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import "./App.css";
 import AnimeCard from "./components/AnimeCard";
 import SearchInput from "./components/SearchInput";
+import useAnimeSearch from "./hooks/useAnimeSearch";
 
 function App() {
   const [query, setQuery] = useState("");
-  const [hasilAnime, setHasilAnime] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const { hasilAnime, loading, error } = useAnimeSearch(query);
 
-  useEffect(() => {
-    if (query === "") {
-      setHasilAnime([]);
-      return;
-    }
+  let konten;
 
-    const timer = setTimeout(() => {
-      async function ambilDataAnime() {
-        setLoading(true);
-
-        try {
-          const response = await fetch(
-            `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}`,
-          );
-
-          if (!response.ok) {
-            throw new Error("Gagal mengambil data, coba lagi nanti");
-          }
-
-          const data = await response.json();
-          setHasilAnime(data.data ?? []);
-          setError(null);
-          setLoading(false);
-        } catch (err) {
-          console.log("Gagal ambil data:", err);
-          setError(
-            "Gagal memuat data anime. Server sedang bermasalah, coba lagi nanti.",
-          );
-          setHasilAnime([]);
-          setLoading(false);
-        }
-      }
-      ambilDataAnime();
-    }, 500);
-
-    return () => clearTimeout(timer);
-  }, [query]);
-
-  return (
-    <div className="app">
-      <h1>Anime Search</h1>
-      <SearchInput query={query} onQueryChange={setQuery} />
-
-      {loading && <p>Mencari...</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
-
+  if (loading) {
+    konten = <p>Mencari...</p>;
+  } else if (error) {
+    konten = <p style={{ color: "red" }}>{error}</p>;
+  } else if (hasilAnime.length === 0 && query !== "") {
+    konten = <p>Tidak ada hasil untuk "{query}"</p>;
+  } else {
+    konten = (
       <div className="hasil-list">
         {hasilAnime.map((anime) => (
           <AnimeCard key={anime.mal_id} anime={anime} />
         ))}
       </div>
+    );
+  }
+
+  return (
+    <div className="app">
+      <h1>Anime Search</h1>
+      <SearchInput query={query} onQueryChange={setQuery} />
+      {konten}
     </div>
   );
 }
