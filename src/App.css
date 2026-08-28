@@ -1,0 +1,17 @@
+.hasil-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.anime-card {
+  width: 150px;
+  border: 1px solid #ccc;
+  padding: 0.5rem;
+  border-radius: 4px;
+}
+
+.anime-card img {
+  width: 100%;
+  border-radius: 4px;
+}
